@@ -18,7 +18,7 @@ public import Quantum.Qrom.Sphincs.Multi.CovMaxCert
   `(A - t)^+ ≤ e^{λ(A - t)} / (e λ)` for the capped part `A` and the excess beyond the cut
   (`uavg_price_sub_le`), with `t = (max(log n + κ, 1) - 1)/λ`: the bound
   `(max(log n + κ, 1)/λ + n β) / 2^128` from `E Π loadFactor ≤ e^κ` and the binomial tail `β`.
-* `rhoMaxR n`: the least of `n · rhoCov` and the 34 certified pieces of `covTable`
+* `rhoMaxR n`: the least of `n · rhoCov` and the 6 certified pieces of `covTable` (lifetime `2^29`)
   (`rhoMaxQ_le`, `rhoMaxR_mono`), with values at `n = 2^10, …, 2^64` (`rhoMaxR_two_pow_*`).
 -/
 
@@ -337,50 +337,50 @@ theorem covPiece_two_pow_le {P : CovParam} (hP : P.Cert) (e : ℕ)
   · exact (CovParam.lam_pos hP).le
   · exact max_le (by linarith) h1
 
-theorem rhoMaxR_two_pow_10 : rhoMaxR (2 ^ 10) ≤ 2.31 := by
-  have hm : (⟨16246581, 20, 52, 25489323, 20, 9636353, 35⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_10 : rhoMaxR (2 ^ 10) ≤ 0.00681 := by
+  have hm : (⟨1073741824, 20, 44, 710900723, 34, 886996633, 73⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 10 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_20 : rhoMaxR (2 ^ 20) ≤ 10.95 := by
-  have hm : (⟨1199683, 19, 58, 4689321, 20, 12292235, 42⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_20 : rhoMaxR (2 ^ 20) ≤ 0.01358 := by
+  have hm : (⟨1073741824, 20, 45, 711033764, 34, 1020613246, 75⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 20 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_32 : rhoMaxR (2 ^ 32) ≤ 116.4 := by
-  have hm : (⟨256115, 20, 65, 1464823, 20, 10395917, 51⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_32 : rhoMaxR (2 ^ 32) ≤ 0.02176 := by
+  have hm : (⟨1073741824, 20, 46, 543407033, 33, 568693664, 76⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 32 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_40 : rhoMaxR (2 ^ 40) ≤ 483.3 := by
-  have hm : (⟨37713, 19, 69, 1082085, 20, 21865269, 58⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_40 : rhoMaxR (2 ^ 40) ≤ 0.03542 := by
+  have hm : (⟨1073741824, 20, 46, 543407033, 33, 568693664, 76⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 40 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_48 : rhoMaxR (2 ^ 48) ≤ 1791 := by
-  have hm : (⟨23505, 20, 73, 1086867, 20, 17058089, 64⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_48 : rhoMaxR (2 ^ 48) ≤ 0.149 := by
+  have hm : (⟨319225354, 20, 49, 997473633, 31, 655040616, 82⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 48 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_56 : rhoMaxR (2 ^ 56) ≤ 6059 := by
-  have hm : (⟨3835, 19, 77, 132177, 17, 10060851, 70⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_56 : rhoMaxR (2 ^ 56) ≤ 0.6003 := by
+  have hm : (⟨94906266, 20, 52, 871851130, 28, 582021085, 88⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 56 ?_).trans ?_) <;>
     norm_num [CovParam.kap, CovParam.lam, CovParam.bet]
 
-theorem rhoMaxR_two_pow_64 : rhoMaxR (2 ^ 64) ≤ 17861 := by
-  have hm : (⟨851, 18, 80, 897285, 20, 32207519, 77⟩ : CovParam) ∈ covTable := by
+theorem rhoMaxR_two_pow_64 : rhoMaxR (2 ^ 64) ≤ 2.135 := by
+  have hm : (⟨28215802, 20, 55, 775692659, 28, 812595636, 95⟩ : CovParam) ∈ covTable := by
     simp [covTable]
   have hc := covTable_cert _ hm
   refine (rhoMaxR_le_covPiece hm _).trans ((covPiece_two_pow_le hc 64 ?_).trans ?_) <;>

@@ -343,30 +343,30 @@ theorem sphincsQromMuBound_one_two_pow_30_le (hq : q ≤ 2 ^ 30) :
   norm_num
 
 set_option exponentiation.threshold 1100 in
-/-- **At most `2^20` users and `2^40` hash calls**: `sphincsQromMuBound n total q ≤ 2^-41`. -/
+/-- **At most `2^20` users and `2^40` hash calls**: `sphincsQromMuBound n total q ≤ 2^-43`. -/
 theorem sphincsQromMuBound_two_pow_40_le (hn : n ≤ 2 ^ 20) (ht : total ≤ 2 ^ 64)
-    (hq : q ≤ 2 ^ 40) : sphincsQromMuBound n total q ≤ (2 ^ 41 : ℝ≥0∞)⁻¹ :=
-  sphincsQromMuBound_le_of_le (N := 2 ^ 20) (Q := 2 ^ 20) (R := 3.4569) (ρ := 10.95)
+    (hq : q ≤ 2 ^ 40) : sphincsQromMuBound n total q ≤ (2 ^ 43 : ℝ≥0∞)⁻¹ :=
+  sphincsQromMuBound_le_of_le (N := 2 ^ 20) (Q := 2 ^ 20) (R := 1.0068) (ρ := 0.01358)
     (hn.trans (by norm_num)) ht (hq.trans (by norm_num)) (by norm_num)
     (rhoMaxQ_le_of_le hn rhoMaxR_two_pow_20) (by exact_mod_cast hn)
     ((by exact_mod_cast hq : (q : ℝ) ≤ 2 ^ 40).trans_eq (by norm_num)) (by norm_num)
     (by rw [Real.sqrt_le_left (by norm_num)]; norm_num) (by norm_num)
 
 set_option exponentiation.threshold 1100 in
-/-- **At most `2^32` users and `2^30` hash calls**: `sphincsQromMuBound n total q ≤ 2^-58`. -/
+/-- **At most `2^32` users and `2^30` hash calls**: `sphincsQromMuBound n total q ≤ 2^-63`. -/
 theorem sphincsQromMuBound_two_pow_30_le (hn : n ≤ 2 ^ 32) (ht : total ≤ 2 ^ 64)
-    (hq : q ≤ 2 ^ 30) : sphincsQromMuBound n total q ≤ (2 ^ 58 : ℝ≥0∞)⁻¹ :=
-  sphincsQromMuBound_le_of_le (N := 2 ^ 32) (Q := 2 ^ 15) (R := 10.836) (ρ := 116.4)
+    (hq : q ≤ 2 ^ 30) : sphincsQromMuBound n total q ≤ (2 ^ 63 : ℝ≥0∞)⁻¹ :=
+  sphincsQromMuBound_le_of_le (N := 2 ^ 32) (Q := 2 ^ 15) (R := 1.0109) (ρ := 0.02176)
     (hn.trans (by norm_num)) ht (hq.trans (by norm_num)) (by norm_num)
     (rhoMaxQ_le_of_le hn rhoMaxR_two_pow_32) (by exact_mod_cast hn)
     ((by exact_mod_cast hq : (q : ℝ) ≤ 2 ^ 30).trans_eq (by norm_num)) (by norm_num)
     (by rw [Real.sqrt_le_left (by norm_num)]; norm_num) (by norm_num)
 
 set_option exponentiation.threshold 1100 in
-/-- **At most `2^40` users and `2^50` hash calls**: `sphincsQromMuBound n total q ≤ 2^-16`. -/
+/-- **At most `2^40` users and `2^50` hash calls**: `sphincsQromMuBound n total q ≤ 2^-23`. -/
 theorem sphincsQromMuBound_two_pow_50_le (hn : n ≤ 2 ^ 40) (ht : total ≤ 2 ^ 64)
-    (hq : q ≤ 2 ^ 50) : sphincsQromMuBound n total q ≤ (2 ^ 16 : ℝ≥0∞)⁻¹ :=
-  sphincsQromMuBound_le_of_le (N := 2 ^ 40) (Q := 2 ^ 25) (R := 22.008) (ρ := 483.3)
+    (hq : q ≤ 2 ^ 50) : sphincsQromMuBound n total q ≤ (2 ^ 23 : ℝ≥0∞)⁻¹ :=
+  sphincsQromMuBound_le_of_le (N := 2 ^ 40) (Q := 2 ^ 25) (R := 1.0176) (ρ := 0.03542)
     (hn.trans (by norm_num)) ht (hq.trans (by norm_num)) (by norm_num)
     (rhoMaxQ_le_of_le hn rhoMaxR_two_pow_40) (by exact_mod_cast hn)
     ((by exact_mod_cast hq : (q : ℝ) ≤ 2 ^ 50).trans_eq (by norm_num)) (by norm_num)

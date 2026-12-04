@@ -62,6 +62,16 @@ below depends on Lean's three axioms only; the checks fail the build otherwise.
 #guard_msgs (whitespace := lax) in
 #print axioms SphincsQuantumSecurity.Qrom.leanSphincsParallelQromSecurity
 
+/-- info: 'SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity
+
+/-- info: 'SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity_two_pow_32' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity_two_pow_32
+
 /-! ## The parameterized scheme and bound (`Param/`) -/
 
 /-- info: 'SphincsQuantumSecurity.Param.verify_eq' depends on axioms:
