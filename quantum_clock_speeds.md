@@ -55,7 +55,7 @@ For **inherently sequential** computations, the relevant quantity is the time pe
 τ_step ≈ max( t_react , k · t_cyc ),     1 ≤ k ≲ d
 ```
 
-Here k = 1 corresponds to algorithmic fault tolerance and teleported or transversal gates; k ≈ d corresponds to plain lattice surgery. Grover iterations are the standard example, since parallelising them only buys a √(#machines) speedup. Kong, Zhang & Chen [G6] formalise a related throughput metric, QLOPS (logical operations per second), which includes decoder latency and throughput explicitly.
+Here k = 1 corresponds to algorithmic fault tolerance and teleported or transversal gates; k ≈ d corresponds to plain lattice surgery. The reaction time is the true floor even for lattice surgery: Fowler's time-optimal construction [G4] runs a surface-code computation at one non-Clifford layer per t_react, at the price of more qubits (the measurements of about d cycles each are pipelined across extra logical patches). So for an adversary with unlimited qubits, τ_step ≈ t_react, and k · t_cyc only matters when qubits are scarce. Grover iterations are the standard example, since parallelising them only buys a √(#machines) speedup. Kong, Zhang & Chen [G6] formalise a related throughput metric, QLOPS (logical operations per second), which includes decoder latency and throughput explicitly.
 
 The community baseline **t_cyc = 1 µs, t_react = 10 µs, physical error rate 10⁻³** goes back to Fowler et al. [G3] and Gidney–Ekerå [C1]. It is still used as the default assumption for superconducting machines in essentially all recent resource estimates [C2, C3].
 
@@ -185,13 +185,13 @@ For a statement like "a computation of logical depth D on architecture X takes w
 T  ≳  D_seq · τ_step,      τ_step ≈ max( t_react , k · t_cyc ),  1 ≤ k ≲ d
 ```
 
-Here D_seq is the number of *sequential* non-Clifford layers. Use these parameters:
+Here D_seq is the number of *sequential* non-Clifford layers. The τ_step column is a **lower bound** in each row: it assumes the adversary has enough qubits to run at the reaction limit (§2). Use these parameters:
 
 | Scenario | t_cyc | t_react | τ_step | Justification |
 |---|---|---|---|---|
 | **Slow-clock, current** (neutral atoms, ions) | 1 ms | 1 ms | 1–10 ms | 4.45 ms QEC round demonstrated for atoms [A4], ions ≳ 10 ms [I4, I5]; 1 ms is the standard modelling assumption [C3, C4, C5]; reaction time is limited by measurement |
 | Slow-clock, mature | 100 µs | 100 µs | 0.1–1 ms | fast readout + algorithmic fault tolerance [A6, A7, N6] |
-| **Fast-clock, standard** (superconducting, cat, spin) | **1 µs** | **10 µs** | **~10 µs** | 1.1 µs cycle demonstrated [S1]; community baseline [G3, C1, C2] |
+| **Fast-clock, standard** (superconducting, cat, spin) | **1 µs** | **10 µs** | **~10 µs** | 1.1 µs cycle demonstrated [S1]; community baseline [G3, C1, C2]. The reaction-time floor [G4]: plain lattice surgery at d = 15–30 would take 15–30 µs per step |
 | **Aggressive long-term floor** | 100 ns | 1 µs | **~1 µs** | fast readout [S2, S3, S6]; sub-µs FPGA/ASIC decoding [S4, S5]; mK energy scales (§3) and classical latency |
 
 **Conversion to wall-clock time.** For reference, here is the wall-clock time for the NIST PQC MAXDEPTH bounds 2⁴⁰, 2⁶⁴ and 2⁹⁶ at various τ_step:
@@ -223,6 +223,7 @@ These are lower bounds on time per sequential *logical* step. Real logical steps
 - **[G1]** N. Margolus, L. B. Levitin, "The maximum speed of dynamical evolution," *Physica D* 120, 188 (1998). [arXiv:quant-ph/9710043](https://arxiv.org/abs/quant-ph/9710043)
 - **[G2]** S. Lloyd, "Ultimate physical limits to computation," *Nature* 406, 1047 (2000). [arXiv:quant-ph/9908043](https://arxiv.org/abs/quant-ph/9908043)
 - **[G3]** A. G. Fowler, M. Mariantoni, J. M. Martinis, A. N. Cleland, "Surface codes: Towards practical large-scale quantum computation," *PRA* 86, 032324 (2012). [arXiv:1208.0928](https://arxiv.org/abs/1208.0928)
+- **[G4]** A. G. Fowler, "Time-optimal quantum computation" (2012). Surface-code computation at one non-Clifford layer per reaction time, given extra qubits. [arXiv:1210.4626](https://arxiv.org/abs/1210.4626)
 - **[G5]** M. E. Beverland et al., "Assessing requirements to scale to practical quantum advantage" (2022). Includes ns- and µs-regime qubit parameter sets. [arXiv:2211.07629](https://arxiv.org/abs/2211.07629)
 - **[G6]** L. Kong, F. Zhang, J. Chen, "Benchmarking fault-tolerant quantum computing hardware via QLOPS," *ACM TQC* (2026). [arXiv:2507.12024](https://arxiv.org/abs/2507.12024)
 
