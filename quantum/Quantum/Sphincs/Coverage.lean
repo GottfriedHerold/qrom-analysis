@@ -25,7 +25,8 @@ when each selected leaf is opened. The price of `S` is the fraction of covered v
   uniform views, `expectedPrice_eq` is exact: the mean price is `E[c(M)]` with `M ~ Bin(n, 2^-26)`
   the load of one instance and `c(m) = (1 - (1 - 2^-10)^m)^24` its coverage probability.
   `expectedPrice_le`: at `n = signatureLimit` the mean price is at most `rhoCov / 2^128`,
-  `rhoCov = 1.4726`, below the classical certificate's `ρ = 1.8586` (`expectedPrice_le_rhoClassical`).
+  `rhoCov = 4.61 · 10^-6` (this branch: lifetime `2^29`; at leanVM's `1,182,000,000` it is
+  `1.4726`), below the classical certificate's `ρ = 1.8586` (`expectedPrice_le_rhoClassical`).
   The binomial sum is cut at load 120 (`binomMean_le`): below it `(1 - p)^(n - 120)` is bounded by
   a partial binomial expansion of `(1 + p)^(n - 120)` (`one_sub_pow_le`), above it by a geometric
   tail; the finite sums are checked by the kernel (`coverCert`).
@@ -487,7 +488,7 @@ theorem choose_cast_eq (n k : ℕ) : (n.choose k : ℚ) = n.descFactorial k / k.
 /-! ## The bound at `N = signatureLimit` -/
 
 /-- The coverage rate: `E price ≤ rhoCov / 2^128`. -/
-def rhoCov : ℚ := 7363 / 5000
+def rhoCov : ℚ := 461 / 100000000
 
 /-- The classical FORS certificate's rate `ρ` at height 26 (`rho_h26_b26`, lean_sphincs
 `FORS/Certificates/H26.lean`). -/
@@ -503,7 +504,7 @@ theorem coverCert :
   simp only [choose_cast_eq]
   decide +kernel
 
-/-- The mean price of `signatureLimit` uniform signed views is at most `1.4726 · 2^-128`. -/
+/-- The mean price of `signatureLimit` uniform signed views is at most `rhoCov · 2^-128`. -/
 theorem expectedPrice_le : expectedPrice signatureLimit ≤ rhoCov / 2 ^ 128 := by
   have hp0 : (0 : ℚ) ≤ 1 / 2 ^ 26 := by positivity
   have hp1 : (1 : ℚ) / 2 ^ 26 ≤ 1 := by norm_num

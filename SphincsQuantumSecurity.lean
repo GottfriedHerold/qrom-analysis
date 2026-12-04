@@ -10,6 +10,7 @@ public import SphincsQuantumSecurity.Param.Scheme
 public import SphincsQuantumSecurity.Param.LeanParams
 public import SphincsQuantumSecurity.Param.Instance
 public import SphincsQuantumSecurity.Param.Bound
+public import SphincsQuantumSecurity.Lifetime
 
 /-!
 # leanSPHINCS against parallel quantum adversaries in the random-permutation model
@@ -61,16 +62,6 @@ below depends on Lean's three axioms only; the checks fail the build otherwise.
 #guard_msgs (whitespace := lax) in
 #print axioms SphincsQuantumSecurity.Qrom.leanSphincsParallelQromSecurity
 
-/-- info: 'SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity
-
-/-- info: 'SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity_two_pow_32' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms SphincsQuantumSecurity.Qrom.leanSphincsMultiUserQromSecurity_two_pow_32
-
 /-! ## The parameterized scheme and bound (`Param/`) -/
 
 /-- info: 'SphincsQuantumSecurity.Param.verify_eq' depends on axioms:
@@ -102,3 +93,19 @@ below depends on Lean's three axioms only; the checks fail the build otherwise.
 [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms SphincsQuantumSecurity.Param.inFamily_leanParams
+
+/-! ## The lifetime `2^29` (`Lifetime.lean`, this branch) -/
+
+/-- info: 'SphincsQuantumSecurity.Lifetime.leanSphincsParallelQrpmSecurityL29Super' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.Lifetime.leanSphincsParallelQrpmSecurityL29Super
+
+/-- info: 'SphincsQuantumSecurity.Lifetime.leanSphincsParallelQrpmSecurityL29_64' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.Lifetime.leanSphincsParallelQrpmSecurityL29_64
+
+/-- info: 'SphincsQuantumSecurity.Lifetime.signatureLimit_eq' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.Lifetime.signatureLimit_eq

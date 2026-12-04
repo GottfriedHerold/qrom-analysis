@@ -309,7 +309,7 @@ theorem verS_le :
     rw [card_Z]
     exact two_div_natCast_le ((pow_succ' 2 128).symm.le.trans
       (Nat.pow_le_pow_right (by norm_num) (by norm_num)))
-  have hr : ((rhoCov : ℚ) : ℝ) = 7363 / 5000 := by norm_num [rhoCov]
+  have hr : ((rhoCov : ℚ) : ℝ) = 461 / 100000000 := by norm_num [rhoCov]
   unfold verLinS keepCost covPS freshK
   rw [verifyBlocks_eq, hr]
   grw [hX, hZ]

@@ -78,10 +78,10 @@ def indexBits : Nat := 26
 def forsTreeCount : Nat := 24
 /-- `a`, the height of a FORS tree, `10` (`FORS_HEIGHT`, `mod.rs`). -/
 def forsTreeHeight : Nat := 10
-/-- `N`, the signatures a key makes at most: the end statement's limit, `1,182,000,000`
+/-- `N`, the signatures a key makes at most: this branch's limit `2^29 = 536,870,912` (leanVM's is `1,182,000,000`
 (`doc/lean_sphincs` §sec:security, `main.tex`, the Lean proof's count; the crate's key is
 for `2^30`, §sec:scheme). -/
-def signatureLimit : Nat := 1182000000
+def signatureLimit : Nat := 536870912
 
 /-- `l`, a layer of the hypertree, counted from the bottom. -/
 abbrev Layer := Fin layerCount

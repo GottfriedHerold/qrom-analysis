@@ -108,9 +108,9 @@ theorem coverageRate_leanParams_eq :
   push_cast
   rfl
 
-/-- **`coverageRate leanParams ≤ 1.4726`**, PR 760's certificate (`Coverage.lean`'s `coverCert`,
-checked by the kernel). -/
-theorem coverageRate_leanParams_le : coverageRate leanParams ≤ 1.4726 := by
+/-- **`coverageRate leanParams ≤ 4.61 · 10^-6`** at this branch's lifetime `2^29`, the certificate
+of `Coverage.lean`'s `coverCert`, checked by the kernel. -/
+theorem coverageRate_leanParams_le_l29 : coverageRate leanParams ≤ 461 / 100000000 := by
   rw [coverageRate_leanParams_eq]
   have h := Quantum.Sphincs.expectedPrice_le
   rw [Quantum.Sphincs.expectedPrice_eq] at h
@@ -119,8 +119,13 @@ theorem coverageRate_leanParams_le : coverageRate leanParams ≤ 1.4726 := by
     Rat.cast_le.mpr h
   unfold Quantum.Sphincs.rhoCov at h'
   push_cast at h'
-  calc (2 : ℝ) ^ 128 * _ ≤ 2 ^ 128 * (7363 / 5000 / 2 ^ 128) := by gcongr
-    _ = 1.4726 := by norm_num
+  calc (2 : ℝ) ^ 128 * _ ≤ 2 ^ 128 * (461 / 100000000 / 2 ^ 128) := by gcongr
+    _ = 461 / 100000000 := by norm_num
+
+/-- The full-lifetime value `1.4726` still bounds the rate (the proved instance below is against
+the full-lifetime shape). -/
+theorem coverageRate_leanParams_le : coverageRate leanParams ≤ 1.4726 :=
+  coverageRate_leanParams_le_l29.trans (by norm_num)
 
 /-- The bits of big-endian byte `j` of a `bytes`-byte field that survive its cut to `bits` bits. -/
 def byteBits (bits bytes j : ℕ) : ℕ := min 8 (bits - 8 * (bytes - 1 - j))
@@ -251,7 +256,7 @@ theorem inFamily_leanParams : InFamily leanParams where
   attempts_eq := rfl
   calls_le := by decide
   forsMessage_lt := by decide
-  limit_le := le_rfl
+  limit_le := by decide
 
 /-- **The conjecture**: the parameterized bound holds on the family, for `q ≤ 2^88`. Not proved;
 its instance at `leanParams` is the proved theorem (`Proof.lean`, `paramEval_leanParams_le`) up to
