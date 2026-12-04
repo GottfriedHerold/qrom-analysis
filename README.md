@@ -152,6 +152,26 @@ In Lean (all pinned to the three axioms by the root file):
 sphincs.art variants' digest layouts, crossovers of bounds and attacks, multi-user and hash-length
 tables).
 
+**Proved at the lifetime `2^29`: the branch `lifetime-2pow29`** (worktree
+`../SphincsQuantumSecurity-l29`). The branch rebuilds the vendored proof with
+`Sphincs.signatureLimit = 2^29` (the one constant of `Statement/LeanSphincs.lean` changed, the
+coverage certificate `coverCert` re-checked by the kernel at that lifetime: rate
+`rhoCov = 4.61 · 10^-6` instead of `1.4726`) and redoes the closed form (`Lifetime.lean`):
+
+* `LeanSphincsParallelQrpmSecurityL29Super`, `q ≤ 2^88`:
+  `((47 √(q d') + 642 √q + 231 q^{7/4}/2^99 + 57 · 2^30) / 2^64)²`;
+* `LeanSphincsParallelQrpmSecurityL29_64`, `q ≤ 2^64`: `((47 √(q d') + 642 √q + 57 · 2^30) / 2^64)²`;
+
+`1566` becomes `47` (`4.899 + 2.7 + 39`): about `10` bits of forging probability wherever the
+depth term dominates, `2^-1` at `2^56.9` instead of `2^51.9` sequential calls. The multi-user
+certificate (`quantum/.../Multi/CovMaxTab.lean`) is regenerated at `2^29` by
+`analysis/covmax_cert.py`: worst-user rates `0.0068` at `2^10` users, `0.0136` at `2^20`,
+`0.0218` at `2^32`, `0.0354` at `2^40`, `0.149` at `2^48`, `0.600` at `2^56`, `2.135` at `2^64`
+(against `2.31`, `10.95`, `116.4`, `483.3`, `1791`, `6059`, `17861`), and the closed multi-user
+bounds improve accordingly (`2^-43`, `2^-63`, `2^-23` for the three cases of PR 760's
+`Multi/BoundValue.lean`). The branch's root file pins its theorems the same way. `ANALYSIS.md`
+§6 has the details; the floor `57 · 2^30` is not re-derived there.
+
 ## The proof
 
 `Proof.lean` derives the statement from two theorems of the vendored `quantum` project:
@@ -186,6 +206,8 @@ SphincsQuantumSecurity/       this project's own files
   Param/Bound.lean            coverageRate, loBits, paramEval, ParamQrpmSecure, the Conjecture
 ANALYSIS.md                   hash length, variants and lifetime, multi-user, attacks, what improved
 analysis/variants.py          the numbers of ANALYSIS.md
+analysis/covmax_cert.py       regenerates PR 760's multi-user coverage certificate at a lifetime
+                              (on the branch lifetime-2pow29; main's certificate is PR 760's)
 quantum/                      leanVM PR 760's formal/quantum, verbatim: the QRPM, the sponge
                               lemmas, the games, the leanXMSS and leanSPHINCS proofs, their
                               design notes (quantum/design/) and overview (quantum/README.md)

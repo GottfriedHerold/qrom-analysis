@@ -4,7 +4,8 @@ This note answers five questions about the proved bound
 `Pr[forge] ≤ ((1566 √(q d') + 642 √q + 231 q^{7/4}/2^99 + 57·2^30) / 2^64)²` (`d' = min(d, q)`,
 `README.md`): how it depends on the hash output length `n`, how it changes for the scheme
 variants of sphincs.art (above all the signature lifetime `N`), what changes with many users,
-which attacks match which term, and what was actually improved in Lean. The numbers come from
+which attacks match which term, what was actually improved in Lean, and (§6) what the branch
+`lifetime-2pow29` proves at the lifetime `2^29`. The numbers come from
 `analysis/variants.py` (exact binomial coverage rates, calibrated to PR 760's certified
 `ρ = 1.4726` at leanSPHINCS's parameters). Every statement below is marked **proved** (a Lean
 theorem of this repository or of the vendored PR 760), **computed** (a numerical consequence of
@@ -267,8 +268,69 @@ coverage term's `2^16`) are not slack in PR 760's closed form; they are in its p
   is a one-call digest (§2);
 * the lifetime is baked into the vendored proof (`Fin signatureLimit` streams, `clsCap`, the
   certificate `coverCert`), so a bound as a function of `N` is `paramEval`'s conjecture, not a
-  theorem; its only proved point is `N = 1,182,000,000`;
+  theorem; its proved points are `N = 1,182,000,000` (main) and `N = 2^29` (the branch
+  `lifetime-2pow29`, §6);
 * a generic `n` is the same: the hash-target events are at `2^-128` throughout the 319k lines.
 
-What a proof at a one-call-digest variant or at a shorter lifetime would give is in the tables
-above; the `Conjecture` of `Param/Bound.lean` states it precisely.
+What a proof at a one-call-digest variant would give is in the tables above; the `Conjecture` of
+`Param/Bound.lean` states it precisely. The shorter lifetime is proved on a branch (§6).
+
+## 6. Proved at the lifetime `2^29` (branch `lifetime-2pow29`)
+
+The branch (worktree `../SphincsQuantumSecurity-l29`, commits `9e0d4a8`, `15d247b`) is main with
+`Sphincs.signatureLimit = 536870912 = 2^29` in `Statement/LeanSphincs.lean` and the vendored
+proof rebuilt at that constant. What had to change in the proof:
+
+* `quantum/Quantum/Sphincs/Coverage.lean`: `rhoCov := 461 / 100000000`; the certificate
+  `coverCert` (the cut at load `120`, the `60`-term binomial expansion, the geometric tail) is
+  unchanged and re-checked by the kernel at `N = 2^29`: the expected coverage price is
+  `≤ 4.61 · 10^-6 · 2^-128` (the exact value is `4.603 · 10^-6`; at `1,182,000,000` it is
+  `1.4726`, the cliff of §2);
+* the two lemmas of PR 760 that spell out the rate's value (`Assembly/BoundValue.lean`,
+  `Depth/TermsValue.lean`) take the new value; everything else of the `319k` lines is untouched,
+  and PR 760's own closed form with `1566` still holds (it is an upper bound at any smaller
+  rate);
+* `SphincsQuantumSecurity/Lifetime.lean` redoes the closed form with the coverage amplitude at
+  the new rate, `√(24 · 2^16 · 4.61 · 10^-6) = 2.69 ≤ 2.7` (`advBDcov_le_l29`, copies of
+  `Depth/BoundValue.lean`'s chain with the one constant changed) and `Tight.lean`'s derivation:
+
+  | statement | bound | range |
+  |---|---|---|
+  | `LeanSphincsParallelQrpmSecurityL29Super` | `((47 √(q d') + 642 √q + 231 q^{7/4}/2^99 + 57 · 2^30) / 2^64)²` | `q ≤ 2^88` |
+  | `LeanSphincsParallelQrpmSecurityL29_64` | `((47 √(q d') + 642 √q + 57 · 2^30) / 2^64)²` | `q ≤ 2^64` |
+
+  `47 = 4.899 + 2.7 + 39`. Where the depth term dominates this is `2 log2(1566/47) = 10.1` bits
+  of forging probability: `2^-1` is reached at `2^56.9` sequential calls instead of `2^51.9`
+  (the hash-target attack of §4 is at `2^63.5`; the coverage attack at this rate is at `2^72`,
+  beyond it). The remaining gap to the attack is the hybrid's `39` and the floor. The floor
+  `57 · 2^30` is kept from the full-lifetime derivation (its trial mass is proportional to the
+  lifetime, so a smaller floor is available at `2^29`; it only matters for `q < 2^50` and is not
+  derived);
+* the multi-user coverage certificate (`quantum/Quantum/Qrom/Sphincs/Multi/CovMaxTab.lean`:
+  `eHat`, `fHat`, `tHat`, `etaHat`, the dyadic tables `aTab`, `gTab`, `bTab`, the parameter
+  sets `covTable`) is regenerated at `2^29` by `analysis/covmax_cert.py` (an exact-rational
+  reimplementation of PR 760's `CovParam.kapExpr`/`betExpr`, searching the cut `k0` and the rate
+  `λ` per user count) and re-checked by the kernel; the closed multi-user bounds of PR 760's
+  `Multi/BoundValue.lean` are restated at the new rates:
+
+  | users `n` | `ρ_max` at `2^29` (certified) | at `1,182,000,000` | QROM `a` | closed bound (users, calls) |
+  |---|---|---|---|---|
+  | 1 | `4.61 · 10^-6` | 1.4726 | 4.45 | |
+  | `2^10` | 0.00681 | 2.31 | 4.46 | |
+  | `2^20` | 0.01358 | 10.95 | 4.47 | `2^-43` at `(2^20, 2^40)`, was `2^-41` |
+  | `2^32` | 0.02176 | 116.4 | 4.48 | `2^-63` at `(2^32, 2^30)`, was `2^-58` |
+  | `2^40` | 0.03542 | 483.3 | 4.49 | `2^-23` at `(2^40, 2^50)`, was `2^-16` |
+  | `2^48` | 0.149 | 1791 | 4.63 | |
+  | `2^56` | 0.6003 | 6059 | 5.10 | |
+  | `2^64` | 2.135 | 17861 | 6.34 | vacuous (seed term) |
+
+  At this lifetime the worst user's rate stays below `1` up to `2^56` users: the multi-user
+  QROM bound is the single-user one (`a ≈ 4.5`) up to `2^48` users, and the seed term
+  `0.51 n²/2^128` is the only multi-user loss. `Qrom.lean` on the branch states
+  `LeanSphincsMultiUserQromSecurity` at these rates.
+
+The branch's root file pins all of this (the two L29 statements, the multi-user statements,
+`signatureLimit_eq`) to Lean's three axioms. The branch is the lifetime point `N = 2^29` of
+`Param/Bound.lean`'s `Conjecture`: the parameterized bound at `(leanParams with lifetime 2^29)`
+is `paramEval` with `coverageRate ≤ 4.61 · 10^-6`, and the proved statement matches it (the
+branch's `coverageRate_leanParams_le_l29`).
