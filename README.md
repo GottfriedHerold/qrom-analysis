@@ -3,7 +3,8 @@
 leanSPHINCS's security against quantum adversaries in the random-permutation model, as an end
 statement with the shape of the bound in the number of permutation calls and the amount of
 parallelism, **proved**: `SphincsQuantumSecurity.leanSphincsParallelQrpmSecurity`
-(`SphincsQuantumSecurity/Proof.lean`), with Lean's three axioms only (pinned by the
+(`SphincsQuantumSecurity/Proof.lean`, plus the tightened `…Super` and `…64` of the same file), with
+Lean's three axioms only (pinned by the
 `#guard_msgs` checks of `SphincsQuantumSecurity.lean`, which fail the build otherwise).
 
 The proof is leanVM PR 760's (leanVM commit `0042b0f7f71e14572104760ad9d580fe27589972`,
@@ -71,14 +72,62 @@ Of the `1566`: `4.9` is the `h`-round term, `1522` the FORS coverage event paid 
 `39` the hiding hybrid. Converting to bits of security is a separate step; at `q = 2^64`,
 `d = 2^40` the bound is at most `1/6`.
 
+## Tightened constants
+
+Of PR 760's constants only the linear term `q / 2^25` is slack: it absorbs, at `q = 2^88`, the
+sponge's recorded-jump term, which really grows like `q^{7/4}` (the amplitude is
+`19.1 · √(q + 2.85 · 2^60) · S · S^{1/4} / 2^163` with `S = 6 q + 2^66`, an `(epsQ)^{1/2}` with
+`epsQ ≤ 37 S³ / 2^512`). `Tight.lean` redoes PR 760's closed form with this term at its true
+growth instead of at its value at `q = 2^88`, giving two further end statements (`EndStatement.lean`,
+proved in `Proof.lean`, both pinned to the three axioms):
+
+* `LeanSphincsParallelQrpmSecuritySuper`, `q ≤ 2^88` (`sphincsSuperShape`, a `SuperShape`):
+
+  ```
+  Pr[forge] ≤ ((1566 · √(q · min(d, q)) + 642 · √q + 231 · q^{7/4} / 2^99 + 57 · 2^30) / 2^64)²
+  ```
+
+* `LeanSphincsParallelQrpmSecurity64`, `q ≤ 2^64` (`sphincsBoundShape64`, no depth-independent
+  term beyond `√q`):
+
+  ```
+  Pr[forge] ≤ ((1566 · √(q · min(d, q)) + 642 · √q + 57 · 2^30) / 2^64)²
+  ```
+
+The `q^{7/4}` term is below `q / 2^25` on the whole range (`231 < 256` at `q = 2^88`); the `√q`
+coefficient grows from `641` to `642` to absorb a leftover `q / 2^115`. In bits
+(`-log2` of the bound; the `2^64` column is the `q ≤ 2^64` statement):
+
+| `q` | `d` | PR 760's shape | `q^{7/4}` shape | `q ≤ 2^64` |
+|---|---|---|---|---|
+| `2^64` | `1` | 41.6 | 41.8 | 41.8 |
+| `2^64` | `2^10` | 32.7 | 32.7 | 32.7 |
+| `2^72` | `1` | 31.9 | 33.8 | |
+| `2^76` | `1` | 25.3 | 29.8 | |
+| `2^80` | `1` | 17.8 | 25.2 | |
+| `2^80` | `2^10` | 15.3 | 16.7 | |
+| `2^84` | `1` | 10.0 | 15.9 | |
+| `2^84` | `2^10` | 9.1 | 12.0 | |
+| `2^88` | `1` | 2.0 | 2.3 | |
+
+So the gain is for sequential-ish adversaries with many calls (up to 7 bits at `q = 2^80`,
+`d = 1`); for `d ≥ 2^20` or `q ≤ 2^68` the depth term dominates and the shapes agree. The
+remaining constants are not slack in the closed form: `1566` is `4.9 + 1522 + 39` with `1522` the
+`√(24 · 2^16 · ρ)` of the FORS coverage event on half-cells (removing the `2^16` is the open
+"route B" of PR 760's design notes), `641` is dominated by the encoding's `2 · 2^15 · 6 q / 2^128`,
+and `57 · 2^30` is the floor's recorded trial mass (actual value `56.001 · 2^30`). Improving them
+means changing PR 760's proof, not its closed form.
+
 ## The proof
 
 `Proof.lean` derives the statement from two theorems of the vendored `quantum` project:
 `Quantum.Sphincs.Assembly.leanSphincs_qrpm_depth_security` (the parallel quantum SUF-CMA theorem
 with the bound `sphincsQrpmDepthBound q d`) and `sphincsQrpmDepthBound_le` (its closed form for
 `q ≤ 2^88`), through the bridge `ParallelQrpmSecure.of_quantumStronglyUnforgeablePar`. The
-closed form is `sphincsBoundShape.eval q d` up to `ring`. The structure `Theorems` lists the
-statement; `theorems : Theorems` is its proof.
+closed form is `sphincsBoundShape.eval q d` up to `ring`. The two tightened statements use
+`Tight.sphincsQrpmDepthBound_le_super` and `Tight.sphincsQrpmDepthBound_le_64` in its place, with
+`q · √(q · √q) = q^{7/4}`. The structure `Theorems` lists the three statements;
+`theorems : Theorems` is their proof.
 
 The parallel model is the one of the note `parallel-qrom-security.pdf` (Eylon Yogev, private
 communication): `P` parallel queries per step for `D` steps. There the oracle is a random
@@ -93,7 +142,9 @@ SphincsQuantumSecurity/       this project's own files
   Game.lean                   the adversary, winProb, the four budgets, callsAtMost_of_width
   Bound.lean                  BoundShape, eval, evalPD, eval_le_evalPD, sphincsBoundShape
   EndStatement.lean           ParallelQrpmSecure, processors, the bridge, Theorems
-  Proof.lean                  the proof from the vendored theorems
+  Tight.lean                  PR 760's closed form with the sponge term at its true growth:
+                              sphincsQrpmDepthBound_le_super (q ≤ 2^88), _le_64 (q ≤ 2^64)
+  Proof.lean                  the proofs from the vendored theorems and Tight.lean
 quantum/                      leanVM PR 760's formal/quantum, verbatim: the QRPM, the sponge
                               lemmas, the games, the leanXMSS and leanSPHINCS proofs, their
                               design notes (quantum/design/) and overview (quantum/README.md)

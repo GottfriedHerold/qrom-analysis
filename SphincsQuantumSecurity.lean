@@ -3,6 +3,7 @@ module
 public import SphincsQuantumSecurity.Game
 public import SphincsQuantumSecurity.Bound
 public import SphincsQuantumSecurity.EndStatement
+public import SphincsQuantumSecurity.Tight
 public import SphincsQuantumSecurity.Proof
 
 /-!
@@ -19,6 +20,16 @@ the checks fail the build otherwise.
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms SphincsQuantumSecurity.leanSphincsParallelQrpmSecurity
+
+/-- info: 'SphincsQuantumSecurity.leanSphincsParallelQrpmSecuritySuper' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.leanSphincsParallelQrpmSecuritySuper
+
+/-- info: 'SphincsQuantumSecurity.leanSphincsParallelQrpmSecurity64' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SphincsQuantumSecurity.leanSphincsParallelQrpmSecurity64
 
 /-- info: 'SphincsQuantumSecurity.theorems' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
