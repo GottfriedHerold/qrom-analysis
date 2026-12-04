@@ -300,7 +300,7 @@ proof rebuilt at that constant. What had to change in the proof:
   | `LeanSphincsParallelQrpmSecurityL29_64` | `((47 √(q d') + 642 √q + 57 · 2^30) / 2^64)²` | `q ≤ 2^64` |
 
   `47 = 4.899 + 2.7 + 39`. Where the depth term dominates this is `2 log2(1566/47) = 10.1` bits
-  of forging probability: `2^-1` is reached at `2^56.9` sequential calls instead of `2^51.9`
+  of forging probability: `2^-1` is reached at `2^57.9` sequential calls instead of `2^52.9`
   (the hash-target attack of §4 is at `2^63.5`; the coverage attack at this rate is at `2^72`,
   beyond it). The remaining gap to the attack is the hybrid's `39` and the floor. The floor
   `57 · 2^30` is kept from the full-lifetime derivation (its trial mass is proportional to the

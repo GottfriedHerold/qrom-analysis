@@ -163,7 +163,7 @@ coverage certificate `coverCert` re-checked by the kernel at that lifetime: rate
 * `LeanSphincsParallelQrpmSecurityL29_64`, `q ≤ 2^64`: `((47 √(q d') + 642 √q + 57 · 2^30) / 2^64)²`;
 
 `1566` becomes `47` (`4.899 + 2.7 + 39`): about `10` bits of forging probability wherever the
-depth term dominates, `2^-1` at `2^56.9` instead of `2^51.9` sequential calls. The multi-user
+depth term dominates, `2^-1` at `2^57.9` instead of `2^52.9` sequential calls. The multi-user
 certificate (`quantum/.../Multi/CovMaxTab.lean`) is regenerated at `2^29` by
 `analysis/covmax_cert.py`: worst-user rates `0.0068` at `2^10` users, `0.0136` at `2^20`,
 `0.0218` at `2^32`, `0.0354` at `2^40`, `0.149` at `2^48`, `0.600` at `2^56`, `2.135` at `2^64`
