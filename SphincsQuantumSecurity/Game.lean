@@ -1,7 +1,7 @@
 module
 
 public import Quantum.SufCma.GamePar
-public import Quantum.KeccakState
+public import Quantum.Xmss.Keccak
 public import Statement.LeanSphincs
 
 @[expose] public section

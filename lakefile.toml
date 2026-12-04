@@ -8,8 +8,13 @@ autoImplicit = false
 relaxedAutoImplicit = false
 pp.unicode.fun = true
 
-# The dependency pins are those of leanVM PR 760 (`formal/Statement/lakefile.toml` and
-# `formal/quantum/lakefile.toml` at commit 0042b0f7), so the copied files build unchanged.
+# leanVM PR 760's quantum security proofs (`quantum/`, with its path dependencies `Statement/`,
+# `common/` and `lean_xmss/`), vendored verbatim from leanVM commit 0042b0f7's `formal/`.
+[[require]]
+name = "quantum"
+path = "quantum"
+
+# The dependency pins are those of the vendored projects, so they build unchanged.
 [[require]]
 name = "PolyFun"
 git = "https://github.com/Verified-zkEVM/PolyFun"
@@ -31,22 +36,6 @@ scope = "leanprover-community"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.35.0"
 
-# leanVM's statement of leanSPHINCS, copied verbatim from `formal/Statement/` (the modules the
-# scheme needs: Keccak-f, the classical random-permutation model, the SUF-CMA game, the shared
-# hash-signature definitions, leanSPHINCS itself, and the `@[csimp]` lemmas of `Fast/Keccak`).
-[[lean_lib]]
-name = "Statement"
-globs = ["Statement.Keccak", "Statement.Fast.Keccak", "Statement.RandomPermutation",
-  "Statement.SufCma", "Statement.HashSignatures", "Statement.LeanSphincs"]
-
-# The quantum random-permutation model and the sequential and parallel quantum SUF-CMA games,
-# copied from `formal/quantum/Quantum/` (`Model`, `Par/Spec`, `SufCma/Game`, `SufCma/GamePar`),
-# with the Keccak state equivalence and the port permutation extracted into files of their own.
-[[lean_lib]]
-name = "Quantum"
-globs = ["Quantum.Model", "Quantum.PortPerm", "Quantum.KeccakState", "Quantum.Par.Spec",
-  "Quantum.SufCma.Game", "Quantum.SufCma.GamePar"]
-
-# The end statement.
+# The end statement and its proof.
 [[lean_lib]]
 name = "SphincsQuantumSecurity"
