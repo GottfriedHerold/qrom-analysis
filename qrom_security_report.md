@@ -50,6 +50,46 @@ So the choice of model does not change what is believed about the security of le
 
 ## 4. SPHINCS variants
 
+leanSPHINCS is SPHINCS+ (SLH-DSA) reduced to one fixed instance: Keccak-256 as the only hash, 128-bit digests, WOTS+C one-time signatures with a target-sum encoding instead of a checksum, a three-layer hypertree, and FORS as the few-time signature at the leaves. This section fixes the base parameters, names the knobs that matter for the quantum analysis, and lists the variants that the later sections cover.
+
+**The base scheme** (leanVM's `Statement/LeanSphincs.lean`, the parameters of `Param/LeanParams.lean`):
+
+| parameter | value |
+|---|---|
+| hash | Keccak-256, outputs truncated to `n = 128` bits |
+| one-time signature | WOTS+C, 64 chains of 2-bit digits, target sum 128, 32-bit counter, at most `2^32` encoding attempts |
+| hypertree | 3 layers of heights 8 + 8 + 10, so `h = 26` index bits and `2^26` FORS instances |
+| few-time signature | FORS with `k = 24` trees of height `a = 10` |
+| message digest | `H_msg(R, PK.seed, PK.root, M)`: two Keccak calls, 34 bytes read (30 FORS bytes, then the index) |
+| lifetime | at most `N = 1,182,000,000 ≈ 2^30.14` signatures per key |
+
+**The knobs.** Four parameters decide the quantum security; the rest (chain count, counter, attempts) only move the signer's work and the floor of the bound.
+
+1. **The lifetime `N`** (the bound on `num_sigs`). It enters the security in exactly one place of consequence: the FORS *coverage rate* `ρ(N)`, the expected fraction of message digests whose FORS instance has already revealed every leaf the digest selects, after `N` signatures under one key. With `m ~ Bin(N, 2^-h)` the load of an instance, `ρ(N)` is the mean of `(1 - (1 - 2^-a)^m)^k`. A covered digest can be signed without any secret, so finding one is the cheapest forgery, and `ρ` multiplies both the attack's success and the bound's leading term. `ρ(N)` is a cliff: it is negligible up to `2^29` signatures and exceeds `1` at the proved lifetime (§8 has the curve). sphincs.art's rule sets each variant's lifetime as the largest `N` with `ρ ≤ 2`, so every variant sits at the top of its own cliff.
+2. **The FORS shape `k × a` and the index bits `h`** set the cliff's position: more instances (`h`), more trees (`k`) or taller trees (`a`) move it to longer lifetimes, at the cost of signature size. They do not change the hash-target terms.
+3. **The digest layout.** FIPS 205's Algorithm 19 reads the FORS leaves, the tree index and the leaf index from the digest in that order, 32 bytes per Keccak call. If `k · a + h ≤ 256` the digest is one call; leanSPHINCS's `240 + 26` bits need two, and the second call holds `16` bits of the index. This is invisible to the QROM, which sees one random cell either way, and costs the direct QRPM proof its `2^16` union bound (§3.1): a one-call digest is the scheme-side way to remove that loss. Which bits land in the second call depends on the layered-or-one-tree layout, through `h` and the height of the bottom layer.
+4. **The hash length `n`.** Every hash-target term of the bound (and every Grover attack on a hash target) scales as `2^-n/2`; the coverage term does not scale with `n` at all, only with `N`. So a longer hash buys security only where the coverage term is not already dominant, that is, below the cliff.
+
+**The variants.** sphincs.art (`leanSPHINCS.tex`) proposes a family indexed by the lifetime, `2^24` to `2^32`, in two layouts: three layers with the FORS shape adjusted, and a single tree of height `h` whose keys may be *pruned* to a kept subtree (a shorter lifetime for a smaller key). The table lists each variant with the quantities the later sections use: the index bits, the digest's byte count and call count, the index bits held by the second call (the `2^lo` loss of the direct QRPM proof), the coverage rate at the variant's proved lifetime, and the resulting depth coefficients of the two bounds (§5). All of it is computed from the closed forms, calibrated at leanSPHINCS's certified rate; only the first and the last rows are proved.
+
+| variant | `h` | digest bytes / calls | `lo` | `ρ` at `N` | QRPM coefficient | QROM coefficient |
+|---|---|---|---|---|---|---|
+| leanSPHINCS, `2^30`, layered 8+8+10, FORS 24×10 (proved) | 26 | 34 / 2 | 16 | 1.47 | 1566 | 5.85 |
+| `2^24`, layered 7+7+10, FORS 19×9 | 24 | 26 / 1 | 0 | 0.55 | 48 | 5.05 |
+| `2^26`, layered 7+7+10, FORS 23×9 | 24 | 30 / 1 | 0 | 0.43 | 47 | 4.92 |
+| `2^28`, layered 7+7+10, FORS 24×10 | 24 | 34 / 2 | 15 | 1.27 | 1044 | 5.69 |
+| `2^32`, layered 9+9+10, FORS 24×10 | 28 | 35 / 2 | 17 | 1.48 | 2204 | 5.86 |
+| `2^24`, one tree `h = 20`, FORS 24×10 | 20 | 33 / 2 | 8 | 0.64 | 107 | 5.14 |
+| `2^28`, one tree `h = 24`, FORS 24×10 | 24 | 33 / 2 | 8 | 1.27 | 132 | 5.69 |
+| `2^30`, one tree `h = 26`, FORS 24×10 | 26 | 34 / 2 | 16 | 1.43 | 1544 | 5.82 |
+| leanSPHINCS at lifetime `2^29` (proved, branch `lifetime-2pow29`) | 26 | 34 / 2 | 16 | `4.6 · 10^-6` | 47 | 4.45 |
+
+Two things stand out. The `2^24` and `2^26` layered variants have one-call digests (`171 + 24` and `207 + 24` bits), which brings the QRPM coefficient from four digits down to `47`, the same as the QROM's up to the hybrid's constant; the one-tree variants with `h ≤ 24` keep only the leaf byte in the second call (`lo = 8`). And because every variant is set at its cliff, the coverage rates are all between `0.4` and `1.5`: the variants differ in the proof's loss, not in the coverage attack, which sits at the same place for all of them. The last row is not a sphincs.art variant but leanSPHINCS with its lifetime halved, below the cliff: that single change removes the coverage term from the bound, and it is the second parameter set for which the full proof has been run.
+
+**What is proved and what is extrapolated.** leanVM's proof is specific to one parameter set; the lifetime and the hash length are baked into it. Two points are proved: leanSPHINCS as specified (`N = 1,182,000,000`) and leanSPHINCS at `N = 2^29`. The rest of the table is the parameterized bound of `Param/Bound.lean`, a function of the parameters that agrees with the proved bound at the proved points, applied within the family `InFamily` (digests of 128 to 256 bits, the target-sum and counter conventions of leanSPHINCS, a one- or two-call digest with every FORS leaf in the first call, a lifetime at most leanSPHINCS's). For the variants it is a conjecture, stated precisely there, and the numbers in this report for them are to be read as such.
+
+**What the report does not vary.** Replacing Keccak-256 by another hash changes the model, not just the numbers: a random permutation with a 512-bit capacity is specific to Keccak, and the sponge terms of the QRPM bound would have to be redone for a compression-function design. The encoding attempt limit `2^32` enters only the floor of the bound through the signer's worst-case work, and matters only below `2^50` queries.
+
 ## 5. Security via reductions
 
 ## 6. Security via best-known attacks
