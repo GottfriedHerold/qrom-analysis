@@ -118,6 +118,40 @@ remaining constants are not slack in the closed form: `1566` is `4.9 + 1522 + 39
 and `57 · 2^30` is the floor's recorded trial mass (actual value `56.001 · 2^30`). Improving them
 means changing PR 760's proof, not its closed form.
 
+## Beyond the proved statement: hash length, variants, lifetime, multi-user, attacks
+
+`ANALYSIS.md` works out what the bound depends on. In short: the hash-target terms scale as
+`2^-n/2`, the FORS coverage term (`1522` of the `1566`) does not scale with the hash length but
+with the lifetime (a cliff at `N ≈ 2^30`: negligible at `N ≤ 2^29`), and the `2^16` inside it
+disappears for a scheme variant whose message digest is one Keccak call (sphincs.art's `2^24` and
+`2^26` layered variants: depth coefficient `47` instead of `1566`). Multi-user security replaces
+the coverage rate by the worst user's (PR 760's certified `ρ_max`) and adds `0.51 n²/2^128`; the
+hash targets gain nothing from many users. The matching attacks are Grover on a hash target
+(`√(q d')/2^64`) and Grover on FORS coverage (`√ρ √(q d')/2^64`); the floor, the `q^{7/4}` term
+and the seed term have no attack.
+
+In Lean (all pinned to the three axioms by the root file):
+
+* `Qrom.lean`: the depth-aware QROM end statement (`LeanSphincsParallelQromSecurity`,
+  `((5.86 √(q d') + q/2^55 + 257.3 √q + 1.818 · 2^32)/2^64)²`, every `q`) and the multi-user QROM
+  end statement (`LeanSphincsMultiUserQromSecurity ρ n total`, with instances at `2^10` to `2^64`
+  users), restating PR 760's `Quantum.Qrom.Sphincs` theorems;
+* `Param/Scheme.lean`: leanSPHINCS over its parameters (`Params`: digest bytes, hence the hash
+  length `n`, chains and target sum; counter and attempts; layer heights; FORS `k × a`; lifetime),
+  `sufCmaScheme p`;
+* `Param/LeanParams.lean`, `Param/Instance.lean`: `leanParams`, and the proofs that the generic
+  verifier, key generation and signer at `leanParams` are the statement's (`verify_eq`,
+  `keygenFromSeed_eq`, `sign_eq`, up to the repackaging of the record types);
+* `Param/Bound.lean`: the coverage rate `coverageRate p` as a function of the parameters (with its
+  certified value `≤ 1.4726` at `leanParams`), the digest layout's `loBits p`, the parameterized
+  bound `paramEval p q d`, the statement `ParamQrpmSecure p qMax`, the proved instance
+  `paramEval leanParams q d ≤ sphincsSuperShape.eval q d`, and the explicit `Conjecture` on the
+  family `InFamily` (not proved: PR 760's proof is specific to `n = 128` and `N = 1,182,000,000`).
+
+`analysis/variants.py` computes the tables of `ANALYSIS.md` (exact binomial coverage rates, the
+sphincs.art variants' digest layouts, crossovers of bounds and attacks, multi-user and hash-length
+tables).
+
 ## The proof
 
 `Proof.lean` derives the statement from two theorems of the vendored `quantum` project:
@@ -145,6 +179,13 @@ SphincsQuantumSecurity/       this project's own files
   Tight.lean                  PR 760's closed form with the sponge term at its true growth:
                               sphincsQrpmDepthBound_le_super (q ≤ 2^88), _le_64 (q ≤ 2^64)
   Proof.lean                  the proofs from the vendored theorems and Tight.lean
+  Qrom.lean                   the QROM end statements: depth-aware single-user, multi-user
+  Param/Scheme.lean           leanSPHINCS over its parameters (hash length, layout, FORS, lifetime)
+  Param/LeanParams.lean       leanSPHINCS's parameters
+  Param/Instance.lean         the generic scheme at leanParams is the statement's
+  Param/Bound.lean            coverageRate, loBits, paramEval, ParamQrpmSecure, the Conjecture
+ANALYSIS.md                   hash length, variants and lifetime, multi-user, attacks, what improved
+analysis/variants.py          the numbers of ANALYSIS.md
 quantum/                      leanVM PR 760's formal/quantum, verbatim: the QRPM, the sponge
                               lemmas, the games, the leanXMSS and leanSPHINCS proofs, their
                               design notes (quantum/design/) and overview (quantum/README.md)
